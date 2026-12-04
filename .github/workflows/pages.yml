@@ -35,6 +35,10 @@ jobs:
             test -s "_site/campus/$file"
           done
           unzip -q LastBlock-Web-3c17d32.zip 'zombie/*' -d _site
+          unzip -q RidgeBeyond-Web-0.1.0.zip 'orienteering/*' -d _site
+          for file in index.html index.js index.wasm index.pck; do
+            test -s "_site/orienteering/$file"
+          done
           for game in billiards delivery zombie; do
             for file in index.html index.js index.wasm index.pck; do
               test -s "_site/$game/$file"
