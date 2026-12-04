@@ -30,6 +30,10 @@ jobs:
           touch _site/.nojekyll
           unzip -q BilliardsLab-Web-1.00.0000.zip 'billiards/*' -d _site
           unzip -q DeliveryGame-Web-Classic1-V1.zip 'delivery/*' -d _site
+          unzip -q CampusAccessAudit-Web-0.1.0-Full.zip 'campus/*' -d _site
+          for file in index.html index.js index.wasm index.pck; do
+            test -s "_site/campus/$file"
+          done
           for game in billiards delivery; do
             for file in index.html index.js index.wasm index.pck; do
               test -s "_site/$game/$file"
