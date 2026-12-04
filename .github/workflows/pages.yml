@@ -23,13 +23,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
-      - name: Unpack Godot Web export
+      - name: Assemble the project hub
         run: |
-          unzip -q BilliardsLab-Web-1.00.0000.zip -d _site
-          test -s _site/index.html
-          test -s _site/billiards/index.html
-          test -s _site/billiards/index.wasm
-          test -s _site/billiards/index.pck
+          mkdir -p _site
+          cp index.html _site/index.html
+          touch _site/.nojekyll
+          unzip -q BilliardsLab-Web-1.00.0000.zip 'billiards/*' -d _site
+          unzip -q DeliveryGame-Web-Classic1-V1.zip 'delivery/*' -d _site
+          for game in billiards delivery; do
+            for file in index.html index.js index.wasm index.pck; do
+              test -s "_site/$game/$file"
+            done
+            grep -Fq "./$game/" _site/index.html
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
