@@ -34,6 +34,14 @@ jobs:
           for file in index.html index.js index.wasm index.pck; do
             test -s "_site/campus/$file"
           done
+          # Same Campus project, separate prototype route; core runtime matches the tested export.
+          mkdir -p _site/campus/route
+          for file in index.js index.wasm index.audio.worklet.js index.audio.position.worklet.js index.png FONT-LICENSE.txt; do
+            cp "_site/campus/$file" "_site/campus/route/$file"
+          done
+          cp campus-route-release/index.html campus-route-release/index.pck _site/campus/route/
+          test -s _site/campus/route/index.pck
+          grep -Fq './campus/route/' _site/index.html
           unzip -q LastBlock-Web-3c17d32.zip 'zombie/*' -d _site
           unzip -q RidgeBeyond-Web-0.1.0.zip 'orienteering/*' -d _site
           # This release only changes Ridge Beyond's HTML and game data.
