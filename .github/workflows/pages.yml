@@ -39,8 +39,8 @@ jobs:
           for file in index.js index.wasm index.audio.worklet.js index.audio.position.worklet.js index.png FONT-LICENSE.txt; do
             cp "_site/campus/$file" "_site/campus/route/$file"
           done
-          cp campus-route-release/index.html campus-route-release/index-0.4.2.pck _site/campus/route/
-          test -s _site/campus/route/index-0.4.2.pck
+          cp campus-route-release/index.html campus-route-release/index-0.5.0.pck _site/campus/route/
+          test -s _site/campus/route/index-0.5.0.pck
           grep -Fq './campus/route/' _site/index.html
           unzip -q LastBlock-Web-3c17d32.zip 'zombie/*' -d _site
           unzip -q RidgeBeyond-Web-0.1.0.zip 'orienteering/*' -d _site
