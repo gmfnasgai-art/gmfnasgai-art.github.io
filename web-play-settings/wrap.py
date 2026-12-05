@@ -6,6 +6,7 @@ import re
 import shutil
 import sys
 from urllib.parse import urlsplit, unquote
+from guide import with_guide
 
 class Portfolio(HTMLParser):
     def __init__(self):
@@ -53,6 +54,9 @@ def assemble(site: Path, assets: Path):
         title = unescape(found[1]).strip() if found else "網頁遊戲"
         target.write_bytes(original)
         html = template.replace("__TITLE__", escape(title, quote=True)).replace("__FRAME__", "./_game.html")
+        info = assets / "games" / (path.replace("/", "--") + ".json")
+        if info.is_file(): html = with_guide(html, info)
+        elif path in required: raise ValueError(f"Missing game guide: {path}")
         index.write_text(html, encoding="utf-8")
         if target.read_bytes() != original:
             raise ValueError(f"Changed game runner: {path}")
