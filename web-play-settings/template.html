@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="/_play-settings/settings.css">
+  <script defer src="/_play-settings/settings.js"></script>
+</head>
+<body>
+  <header class="play-bar">
+    <h1 class="play-title">__TITLE__</h1>
+    <button type="button" id="settings-open" class="play-button play-button--toolbar" aria-haspopup="dialog" aria-controls="settings-dialog">
+      <svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2"/>
+        <circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>
+      </svg>
+      設定
+    </button>
+  </header>
+  <main class="play-stage" id="play-stage">
+    <!-- Inert until the outer URL's query/hash have been applied. -->
+    <template id="frame-template">
+      <iframe id="play-frame" src="__FRAME__" title="__TITLE__" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
+    </template>
+    <noscript><p class="play-noscript">網頁遊戲需要 JavaScript。請在瀏覽器設定開啟後重新整理。</p></noscript>
+  </main>
+  <dialog id="settings-dialog" class="play-dialog" aria-labelledby="settings-heading" aria-describedby="settings-note">
+    <section class="play-dialog-inner">
+      <header class="play-dialog-header">
+        <p class="play-eyebrow">網頁遊戲</p>
+        <h2 id="settings-heading">設定</h2>
+      </header>
+      <p id="settings-note" class="play-note">在新分頁打開作品首頁，不會關掉目前的遊戲。</p>
+      <div class="play-actions">
+        <button type="button" id="fullscreen-toggle" class="play-button">進入全螢幕</button>
+        <a class="play-button" href="/" target="_blank" rel="noopener noreferrer">
+          <span>前往我的遊戲</span><span aria-hidden="true">&nbsp;↗</span><span class="sr-only">（在新分頁開啟）</span>
+        </a>
+      </div>
+      <p id="fullscreen-status" class="play-status" role="status"></p>
+      <div class="play-footer">
+        <button type="button" id="settings-close" class="play-button play-button--primary" autofocus>關閉設定</button>
+      </div>
+    </section>
+  </dialog>
+</body>
+</html>

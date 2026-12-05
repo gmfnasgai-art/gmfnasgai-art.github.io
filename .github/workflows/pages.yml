@@ -39,8 +39,8 @@ jobs:
           for file in index.js index.wasm index.audio.worklet.js index.audio.position.worklet.js index.png FONT-LICENSE.txt; do
             cp "_site/campus/$file" "_site/campus/route/$file"
           done
-          cp campus-route-release/index.html campus-route-release/index-0.5.1.pck _site/campus/route/
-          test -s _site/campus/route/index-0.5.1.pck
+          cp campus-route-release/index.html campus-route-release/index-0.5.2.pck _site/campus/route/
+          test -s _site/campus/route/index-0.5.2.pck
           grep -Fq './campus/route/' _site/index.html
           unzip -q LastBlock-Web-3c17d32.zip 'zombie/*' -d _site
           unzip -q RidgeBeyond-Web-0.1.0.zip 'orienteering/*' -d _site
@@ -59,6 +59,8 @@ jobs:
             done
             grep -Fq "./$game/" _site/index.html
           done
+      - name: Add the game settings toolbar
+        run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
