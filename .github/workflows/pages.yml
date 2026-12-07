@@ -59,6 +59,11 @@ jobs:
             done
             grep -Fq "./$game/" _site/index.html
           done
+          mkdir -p _site/marionette
+          cp marionette-release/* _site/marionette/
+          for file in index.js index.wasm index.audio.worklet.js index.audio.position.worklet.js; do
+            cp "_site/campus/$file" "_site/marionette/$file"
+          done
       - name: Add the game settings toolbar
         run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3
