@@ -64,6 +64,9 @@ jobs:
           for file in index.js index.wasm index.audio.worklet.js index.audio.position.worklet.js; do
             cp "_site/campus/$file" "_site/marionette/$file"
           done
+          mkdir -p _site/moonkeeper
+          cp _site/marionette/index*.js _site/marionette/index.wasm _site/marionette/index*.png _site/moonkeeper/
+          cp moonkeeper-release/* _site/moonkeeper/
       - name: Add the game settings toolbar
         run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3
