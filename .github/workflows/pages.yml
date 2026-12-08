@@ -29,6 +29,7 @@ jobs:
           cp index.html _site/index.html
           touch _site/.nojekyll
           unzip -q BilliardsLab-Web-1.00.0000.zip 'billiards/*' -d _site
+          cp billiards/index.html billiards/index.pck _site/billiards/
           unzip -q DeliveryGame-Web-Classic1-V1.zip 'delivery/*' -d _site
           unzip -q CampusAccessAudit-Web-0.1.0-Full.zip 'campus/*' -d _site
           for file in index.html index.js index.wasm index.pck; do
