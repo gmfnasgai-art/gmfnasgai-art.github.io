@@ -70,11 +70,11 @@ jobs:
           cp moonkeeper-release/* _site/moonkeeper/
           mkdir -p _site/zombie-world-labyrinth
           cp zombie-world-labyrinth/* _site/zombie-world-labyrinth/
-          for file in index.html index.js engine-compressed.bin mall-dd951a5.pck unpack.js fflate.js; do
+          for file in index.html index.js engine-compressed.bin unpack.js fflate.js; do
             test -s "_site/zombie-world-labyrinth/$file"
           done
+          python3 -c 'from pathlib import Path; import json,re; d=Path("_site/zombie-world-labyrinth"); h=(d/"index.html").read_text(); p=json.loads(re.search(r"const GODOT_CONFIG = (\{[^\n]+\});", h)[1]); f=p["mainPack"]; assert re.fullmatch(r"mall-[a-f0-9]{7}\.pck",f); assert (d/f).stat().st_size==p["fileSizes"][f]; assert re.search(r"name=\"game-commit\" content=\"[a-f0-9]{40}\"",h)'
           grep -Fq './zombie-world-labyrinth/' _site/index.html
-          grep -Fq 'dd951a50b3661ce7bffeb38805ddade16fcab9f0' _site/zombie-world-labyrinth/index.html
       - name: Add the game settings toolbar
         run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3
