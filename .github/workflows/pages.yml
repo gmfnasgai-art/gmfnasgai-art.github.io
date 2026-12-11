@@ -84,6 +84,13 @@ jobs:
           done
           python3 -c 'from pathlib import Path; import json,re; d=Path("_site/zombie-world-labyrinth"); h=(d/"index.html").read_text(); p=json.loads(re.search(r"const GODOT_CONFIG = (\{[^\n]+\});", h)[1]); f=p["mainPack"]; assert re.fullmatch(r"mall-[a-f0-9]{7}\.pck",f); assert (d/f).stat().st_size==p["fileSizes"][f]; assert re.search(r"name=\"game-commit\" content=\"[a-f0-9]{40}\"",h)'
           grep -Fq './zombie-world-labyrinth/' _site/index.html
+      - name: Add Emberwake 2D web build
+        run: |
+          mkdir -p _site/emberwake
+          cp emberwake/* _site/emberwake/
+          for file in index.html index.js index.wasm index.pck; do
+            test -s "_site/emberwake/$file"
+          done
       - name: Add the game settings toolbar
         run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3
