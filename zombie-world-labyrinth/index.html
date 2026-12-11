@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>殭屍世界迷宮</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		
+#launch { position: fixed; inset: 0; display: grid; place-items: center; z-index: 3;
+  background: radial-gradient(ellipse at 45% 50%,#253d4b,#08121b 73%); color: #e8f2ea;
+  touch-action: auto; font-family: system-ui,sans-serif; }
+#launch[hidden] { display: none; }
+#launch section { max-width: 30rem; margin: 1rem; padding: clamp(1.35rem,4vw,2.6rem);
+  border-top: 3px solid #9be6bf; border-bottom: 1px solid #48625e; background:#132733; }
+#launch h1 { margin: .6rem 0; line-height: 1.25; font-size: clamp(1.85rem,6vw,3.6rem) }
+#launch p { line-height: 1.5; margin: .65rem 0; color: #d3e4df }
+#launch strong { color: #9be6bf; }
+#launch button, #try-again { border: 1px solid #9be6bf; border-radius: .35rem;
+  color: #071a15; background: #9be6bf; font-weight: 700; font-size: 1.06rem; padding: .8rem 1.15rem; cursor: pointer; }
+#load-caption { margin-top: .6em; text-align:center; color: #e8f2ea; }
+</style>
+		
+	<meta name="game-commit" content="dd951a50b3661ce7bffeb38805ddade16fcab9f0">
+</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<div id="launch">
+  <section>
+    <strong>港環聯合商場　／　網頁試玩 v0.1.0・dd951a5</strong>
+    <h1>殭屍世界迷宮</h1>
+    <p>選一位主角，穿越封閉的兩層商場，從一樓消防出口逃離。</p>
+    <p>手機橫放較好操作。首次需下載約 15 MB；請讓這頁保持開啟。</p>
+    <button id="enter-mall" type="button">開始試玩</button>
+    <p id="launch-error" role="status" aria-live="polite"></p>
+  </section>
+</div>
+<script src="fflate.js"></script><script src="unpack.js"></script><script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"mall-dd951a5.pck":4910988,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"mall-dd951a5.pck"};
+const GODOT_THREADS_ENABLED = false;
+document.getElementById('enter-mall').addEventListener('click', function () {
+  const intro = document.getElementById('launch');
+  if (typeof Engine !== 'function') {
+    document.getElementById('launch-error').textContent = '沒有載入到遊戲程式。請用 Safari 或 Chrome 重開此頁。';
+    return;
+  }
+  const engine = new Engine(GODOT_CONFIG);
+  intro.hidden = true;
+
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const loading = document.createElement('div');
+	loading.id='load-caption';
+	loading.textContent='載入遊戲資源中…';
+	statusProgress.after(loading);
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		loading.style.display = statusProgress.style.display;
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		const hint = document.createElement('p');
+    hint.textContent = '若從 ChatGPT 內建瀏覽器開啟，請改用 Safari 或 Chrome。';
+    statusNotice.appendChild(hint);
+    const retry = document.createElement('button');
+    retry.id = 'try-again';
+    retry.textContent = '重新載入';
+    retry.addEventListener('click', () => location.reload());
+    statusNotice.appendChild(retry);
+    setStatusMode('notice');
+    initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+					loading.textContent='載入遊戲資源中… '+Math.min(100,Math.round(100*current/total))+'%';
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+});
+		</script>
+	</body>
+</html>
+
