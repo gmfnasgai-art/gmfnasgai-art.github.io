@@ -68,6 +68,13 @@ jobs:
           mkdir -p _site/moonkeeper
           cp _site/marionette/index*.js _site/marionette/index.wasm _site/marionette/index*.png _site/moonkeeper/
           cp moonkeeper-release/* _site/moonkeeper/
+          mkdir -p _site/zombie-world-labyrinth
+          cp zombie-world-labyrinth/* _site/zombie-world-labyrinth/
+          for file in index.html index.js engine-compressed.bin mall-dd951a5.pck unpack.js fflate.js; do
+            test -s "_site/zombie-world-labyrinth/$file"
+          done
+          grep -Fq './zombie-world-labyrinth/' _site/index.html
+          grep -Fq 'dd951a50b3661ce7bffeb38805ddade16fcab9f0' _site/zombie-world-labyrinth/index.html
       - name: Add the game settings toolbar
         run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3

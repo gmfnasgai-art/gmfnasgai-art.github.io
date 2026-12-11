@@ -31,7 +31,7 @@ def assemble(site: Path, assets: Path):
     missing = required - listing.cards
     if missing:
         raise ValueError(f"Published games missing from portfolio: {sorted(missing)}")
-    native = {"campus/route"}  # game itself supplies 設定 → 我的遊戲主頁
+    native = {"campus/route", "zombie-world-labyrinth"}  # game itself supplies 設定 → 我的遊戲主頁
     template = (assets / "template.html").read_text(encoding="utf-8")
     if "__TITLE__" not in template or "__FRAME__" not in template:
         raise ValueError("Invalid settings template")
