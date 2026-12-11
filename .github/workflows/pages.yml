@@ -70,6 +70,15 @@ jobs:
           cp moonkeeper-release/* _site/moonkeeper/
           mkdir -p _site/zombie-world-labyrinth
           cp zombie-world-labyrinth/* _site/zombie-world-labyrinth/
+          # Reconstruct the new compiled pack from the prior published pack and its binary delta.
+          if grep -Fq 'mall-6ce9eec.pck' _site/zombie-world-labyrinth/index.html; then
+            temp_pack="$(mktemp -d)"
+            cp _site/zombie-world-labyrinth/mall-4619852.pck "$temp_pack/game.pck"
+            (cd "$temp_pack" && git apply --binary "$GITHUB_WORKSPACE/web-play-settings/mall-hud-6ce9eec.patch")
+            echo "6ce9eec00ca8b97325303fe08256ffd397551095db8f699e0b95b5f52479c9c7  $temp_pack/game.pck" | sha256sum -c -
+            mv "$temp_pack/game.pck" _site/zombie-world-labyrinth/mall-6ce9eec.pck
+            rmdir "$temp_pack"
+          fi
           for file in index.html index.js engine-compressed.bin unpack.js fflate.js; do
             test -s "_site/zombie-world-labyrinth/$file"
           done
