@@ -79,6 +79,8 @@ jobs:
             mv "$temp_pack/game.pck" _site/zombie-world-labyrinth/mall-6ce9eec.pck
             rmdir "$temp_pack"
           fi
+          # Materialize the versioned mall pack during deployment, not in the browser.
+          python3 web-play-settings/assemble-mall.py _site/zombie-world-labyrinth
           for file in index.html index.js engine-compressed.bin unpack.js fflate.js; do
             test -s "_site/zombie-world-labyrinth/$file"
           done
