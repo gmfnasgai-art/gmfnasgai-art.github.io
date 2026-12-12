@@ -91,6 +91,13 @@ jobs:
           for file in index.html index.js index.wasm index.pck; do
             test -s "_site/emberwake/$file"
           done
+      - name: Add Emberwake 3D web build
+        run: |
+          mkdir -p _site/emberwake-3d
+          cp emberwake-3d/* _site/emberwake-3d/
+          for file in index.html index.js index.wasm index.pck cover.png; do
+            test -s "_site/emberwake-3d/$file"
+          done
       - name: Add the game settings toolbar
         run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3
