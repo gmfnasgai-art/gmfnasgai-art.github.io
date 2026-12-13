@@ -34,7 +34,12 @@ def reconstruct(name, base, expected_size=None):
 original=(directory/"mall-4619852.pck").read_bytes()
 previous=reconstruct("mall-cec7d0a.pck",original,18336200)
 assert sha256(previous).hexdigest()=="be0a0fb950269f72bfa96a715da4e68eb5118452d307c523b3112f98e6de6dac"
-reconstruct(pack,previous,settings["fileSizes"][pack])
+greetings=reconstruct("mall-eed9429.pck",previous,18752712)
+assert sha256(greetings).hexdigest()=="4a29bd6c0abd3aec3b8b4ffceb65f6f8fb5b7ac7fc0882287647f208d46dbbf1"
+story=reconstruct("mall-c8c7db6.pck",greetings,25429196)
+assert sha256(story).hexdigest()=="26209f94ff5a2fa720b7d75442a020427a273cecb13373af4814af69982ebd25"
+reconstruct(pack,story,settings["fileSizes"][pack])
+(directory/"mall-c8c7db6.pck").unlink()
 
 
 # Deploy the separate Farm School web build with the same released Godot runtime.
