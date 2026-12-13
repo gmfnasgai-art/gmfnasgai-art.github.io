@@ -64,12 +64,20 @@ assert re.fullmatch(r"farm-[a-f0-9]{7}\.pck", farm_asset)
 assert ('content="' + farm_asset[5:-4]) in farm_html
 farm_base = farm_pack.read_bytes()
 assert sha256(farm_base).hexdigest() == "bf4f0eab2cf0a20f67ef391e1153686293dca2af5ab04bdb688f9f166f7cded3"
-farm_delta = json.loads(gzip.decompress((farm_source / f"{farm_asset}.delta.gz").read_bytes()))
-assert farm_delta["base"] == sha256(farm_base).hexdigest()
-farm_result = b"".join(farm_base[part[0]:part[0]+part[1]] if isinstance(part,list)
-                       else b64decode(part,validate=True) for part in farm_delta["ops"])
-assert len(farm_result) == farm_delta["size"] == farm_config["fileSizes"][farm_asset]
-assert sha256(farm_result).hexdigest() == farm_delta["sha"] == "020ee509114cb5482e1c13cf78f2d29e37ff634743d1fb83f59a76614e8088ed"
+def build_farm(asset, baseline):
+    delta = json.loads(gzip.decompress((farm_source / f"{asset}.delta.gz").read_bytes()))
+    assert delta["base"] == sha256(baseline).hexdigest()
+    data = b"".join(baseline[part[0]:part[0]+part[1]] if isinstance(part,list)
+                    else b64decode(part,validate=True) for part in delta["ops"])
+    assert len(data) == delta["size"]
+    assert sha256(data).hexdigest() == delta["sha"]
+    return data
+farm_previous = build_farm("farm-6d2c6ee.pck", farm_base)
+assert sha256(farm_previous).hexdigest() == "020ee509114cb5482e1c13cf78f2d29e37ff634743d1fb83f59a76614e8088ed"
+farm_result = build_farm(farm_asset, farm_previous)
+assert len(farm_result) == farm_config["fileSizes"][farm_asset]
+assert sha256(farm_result).hexdigest() == "4e2e026f42bd807b0d639bdb913232b1b1fac02f00dc79af8e248dad3a539769"
+(farm / "farm-6d2c6ee.pck").write_bytes(farm_previous)
 copyfile(farm_source / "index.html", farm / "index.html")
 (farm / "farm-062cb3e.pck").write_bytes(farm_base)
 (farm / "index.pck").write_bytes(farm_result)
