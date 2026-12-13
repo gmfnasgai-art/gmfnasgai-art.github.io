@@ -40,7 +40,10 @@ story=reconstruct("mall-c8c7db6.pck",greetings,25429196)
 assert sha256(story).hexdigest()=="26209f94ff5a2fa720b7d75442a020427a273cecb13373af4814af69982ebd25"
 cast_base=reconstruct("mall-6ad565c.pck",story,25428684)
 assert sha256(cast_base).hexdigest()=="b6a8a35a9982d495f7ef3c8e5d45eb1434d8b0c3866ce41d26215ca80e0e83cc"
-reconstruct(pack,cast_base,settings["fileSizes"][pack])
+cast=reconstruct("mall-7432329.pck",cast_base,25156044)
+assert sha256(cast).hexdigest()=="346ec4ebd907ca14329ba664ab6fc96f969193dfd0fe186e17496536c254e7b0"
+result=reconstruct(pack,cast,settings["fileSizes"][pack])
+assert sha256(result).hexdigest()=="4f3368eb5993aa7901db8fe4f8297ff8cfe449ebc0093fb062f6f83da7186b95"
 (directory/"mall-c8c7db6.pck").unlink()
 
 
