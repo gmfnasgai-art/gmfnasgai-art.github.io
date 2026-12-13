@@ -62,11 +62,18 @@ farm_pack = farm_source / "index.pck"
 farm_asset = farm_config["mainPack"]
 assert re.fullmatch(r"farm-[a-f0-9]{7}\.pck", farm_asset)
 assert ('content="' + farm_asset[5:-4]) in farm_html
-assert farm_pack.stat().st_size == farm_config["fileSizes"][farm_asset]
-assert sha256(farm_pack.read_bytes()).hexdigest() == "bf4f0eab2cf0a20f67ef391e1153686293dca2af5ab04bdb688f9f166f7cded3"
-for name in ("index.html", "index.pck"):
-    copyfile(farm_source / name, farm / name)
-copyfile(farm_pack, farm / farm_asset)
+farm_base = farm_pack.read_bytes()
+assert sha256(farm_base).hexdigest() == "bf4f0eab2cf0a20f67ef391e1153686293dca2af5ab04bdb688f9f166f7cded3"
+farm_delta = json.loads(gzip.decompress((farm_source / f"{farm_asset}.delta.gz").read_bytes()))
+assert farm_delta["base"] == sha256(farm_base).hexdigest()
+farm_result = b"".join(farm_base[part[0]:part[0]+part[1]] if isinstance(part,list)
+                       else b64decode(part,validate=True) for part in farm_delta["ops"])
+assert len(farm_result) == farm_delta["size"] == farm_config["fileSizes"][farm_asset]
+assert sha256(farm_result).hexdigest() == farm_delta["sha"] == "020ee509114cb5482e1c13cf78f2d29e37ff634743d1fb83f59a76614e8088ed"
+copyfile(farm_source / "index.html", farm / "index.html")
+(farm / "farm-062cb3e.pck").write_bytes(farm_base)
+(farm / "index.pck").write_bytes(farm_result)
+(farm / farm_asset).write_bytes(farm_result)
 for name in (
     "engine-compressed.bin", "fflate.js", "unpack.js", "index.js", "index.png",
     "index.audio.worklet.js", "index.audio.position.worklet.js",
