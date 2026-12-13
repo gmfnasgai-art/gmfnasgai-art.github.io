@@ -27,3 +27,26 @@ if payload.is_file() or parts:
     (directory/pack).write_bytes(result)
     if payload.is_file(): payload.unlink()
     for part in parts: part.unlink()
+
+
+# Deploy the separate Farm School web build with the same released Godot runtime.
+from shutil import copyfile
+
+farm_source = Path("farm-school")
+farm = directory.parent / "farm-school"
+farm.mkdir(exist_ok=True)
+farm_html = (farm_source / "index.html").read_text()
+farm_config = json.loads(re.search(r"const GODOT_CONFIG = (\{[^\n]+\});", farm_html)[1])
+assert re.search(r'name="game-commit" content="[a-f0-9]{40}"', farm_html)
+farm_pack = farm_source / "index.pck"
+assert farm_pack.stat().st_size == farm_config["fileSizes"]["index.pck"]
+assert sha256(farm_pack.read_bytes()).hexdigest() == "1586bcf03ea3ee97baa786ff1d2dcc763a3b2c36fe1e7d15ab812adc40682bfa"
+for name in ("index.html", "index.pck"):
+    copyfile(farm_source / name, farm / name)
+for name in (
+    "engine-compressed.bin", "fflate.js", "unpack.js", "index.js", "index.png",
+    "index.audio.worklet.js", "index.audio.position.worklet.js",
+    "Godot-COPYRIGHT.txt", "Godot-LICENSE.txt", "Noto-OFL.txt", "fflate-LICENSE.txt",
+):
+    copyfile(directory / name, farm / name)
+assert "./farm-school/" in (directory.parent / "index.html").read_text()
