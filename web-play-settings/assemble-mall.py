@@ -39,10 +39,14 @@ farm_html = (farm_source / "index.html").read_text()
 farm_config = json.loads(re.search(r"const GODOT_CONFIG = (\{[^\n]+\});", farm_html)[1])
 assert re.search(r'name="game-commit" content="[a-f0-9]{40}"', farm_html)
 farm_pack = farm_source / "index.pck"
-assert farm_pack.stat().st_size == farm_config["fileSizes"]["index.pck"]
-assert sha256(farm_pack.read_bytes()).hexdigest() == "1586bcf03ea3ee97baa786ff1d2dcc763a3b2c36fe1e7d15ab812adc40682bfa"
+farm_asset = farm_config["mainPack"]
+assert re.fullmatch(r"farm-[a-f0-9]{7}\.pck", farm_asset)
+assert ('content="' + farm_asset[5:-4]) in farm_html
+assert farm_pack.stat().st_size == farm_config["fileSizes"][farm_asset]
+assert sha256(farm_pack.read_bytes()).hexdigest() == "bf4f0eab2cf0a20f67ef391e1153686293dca2af5ab04bdb688f9f166f7cded3"
 for name in ("index.html", "index.pck"):
     copyfile(farm_source / name, farm / name)
+copyfile(farm_pack, farm / farm_asset)
 for name in (
     "engine-compressed.bin", "fflate.js", "unpack.js", "index.js", "index.png",
     "index.audio.worklet.js", "index.audio.position.worklet.js",
