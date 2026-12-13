@@ -12,21 +12,29 @@ html=(directory/"index.html").read_text()
 settings=json.loads(re.search(r"const GODOT_CONFIG = (\{[^\n]+\});",html)[1])
 pack=settings["mainPack"]
 assert re.fullmatch(r"mall-[a-f0-9]{7}\.pck",pack)
-payload=directory/f"mall-delta-{pack[5:-4]}.bin"
-parts=sorted(directory.glob(payload.name+".[0-9][0-9]"))
-if parts:
-    assert [p.name for p in parts]==[f"{payload.name}.{i:02}" for i in range(len(parts))], "Missing game pack chunk"
-if payload.is_file() or parts:
-    base=(directory/"mall-4619852.pck").read_bytes()
+def reconstruct(name, base, expected_size=None):
+    payload=directory/f"mall-delta-{name[5:-4]}.bin"
+    parts=sorted(directory.glob(payload.name+".[0-9][0-9]"))
+    if parts:
+        assert [p.name for p in parts]==[f"{payload.name}.{i:02}" for i in range(len(parts))], "Missing game pack chunk"
+    assert payload.is_file() or parts, "Compiled game delta missing"
     packed=payload.read_bytes() if payload.is_file() else b"".join(p.read_bytes() for p in parts)
     delta=json.loads(gzip.decompress(packed))
     assert sha256(base).hexdigest()==delta["base"], "Unexpected base pack"
     result=b"".join(base[part[0]:part[0]+part[1]] if isinstance(part,list) else b64decode(part,validate=True) for part in delta["ops"])
-    assert len(result)==delta["size"]==settings["fileSizes"][pack]
+    assert len(result)==delta["size"]
+    if expected_size is not None:
+        assert len(result)==expected_size
     assert sha256(result).hexdigest()==delta["sha"], "Pack hash mismatch"
-    (directory/pack).write_bytes(result)
+    (directory/name).write_bytes(result)
     if payload.is_file(): payload.unlink()
     for part in parts: part.unlink()
+    return result
+
+original=(directory/"mall-4619852.pck").read_bytes()
+previous=reconstruct("mall-cec7d0a.pck",original,18336200)
+assert sha256(previous).hexdigest()=="be0a0fb950269f72bfa96a715da4e68eb5118452d307c523b3112f98e6de6dac"
+reconstruct(pack,previous,settings["fileSizes"][pack])
 
 
 # Deploy the separate Farm School web build with the same released Godot runtime.
