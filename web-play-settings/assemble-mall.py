@@ -74,9 +74,12 @@ def build_farm(asset, baseline):
     return data
 farm_previous = build_farm("farm-6d2c6ee.pck", farm_base)
 assert sha256(farm_previous).hexdigest() == "020ee509114cb5482e1c13cf78f2d29e37ff634743d1fb83f59a76614e8088ed"
-farm_result = build_farm(farm_asset, farm_previous)
+farm_ac = build_farm("farm-ac5aae5.pck", farm_previous)
+assert sha256(farm_ac).hexdigest() == "4e2e026f42bd807b0d639bdb913232b1b1fac02f00dc79af8e248dad3a539769"
+(farm / "farm-ac5aae5.pck").write_bytes(farm_ac)
+farm_result = build_farm(farm_asset, farm_ac)
 assert len(farm_result) == farm_config["fileSizes"][farm_asset]
-assert sha256(farm_result).hexdigest() == "4e2e026f42bd807b0d639bdb913232b1b1fac02f00dc79af8e248dad3a539769"
+assert sha256(farm_result).hexdigest() == "ba19b7d5eb483d7df2910c7226993cfee4681f793131e135fd7614e4321c995f"
 (farm / "farm-6d2c6ee.pck").write_bytes(farm_previous)
 copyfile(farm_source / "index.html", farm / "index.html")
 (farm / "farm-062cb3e.pck").write_bytes(farm_base)
