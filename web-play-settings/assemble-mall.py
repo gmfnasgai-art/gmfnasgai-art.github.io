@@ -46,7 +46,7 @@ narration=reconstruct("mall-78de85c.pck",cast,25637212)
 assert sha256(narration).hexdigest()=="4f3368eb5993aa7901db8fe4f8297ff8cfe449ebc0093fb062f6f83da7186b95"
 formal_previous=reconstruct("mall-9b1a97d.pck",narration,28721080)
 assert sha256(formal_previous).hexdigest()=="e02f171ff90aa0ac84315afd6b35f4ecb412ba6124c8811ac91856af845385ee"
-assert pack=="mall-8ee8abb.pck"
+assert pack=="mall-6003592.pck"
 release_access=reconstruct("mall-8ee8abb.pck",original,36432512)
 assert sha256(release_access).hexdigest()=="8208ce99d1ac3907dd8f8e2a753868b53db0893a9368d2f89dfa28a1e10a7acb"
 result=reconstruct(pack,release_access,settings["fileSizes"][pack])
