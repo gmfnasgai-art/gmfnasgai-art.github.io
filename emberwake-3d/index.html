@@ -80,9 +80,11 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <script>
 /* Emberwake: let sound play on phones. iOS Safari and others start Web Audio paused until the
-   player touches the screen, and iOS mutes it with the silent switch unless the page asks for
-   media playback. Every AudioContext the engine makes is noted, then resumed on the first touch,
-   click or key, with a silent sample played to unlock it. */
+   player touches the screen, and iOS mutes it with the silent switch unless the page plays media.
+   Every AudioContext the engine makes is noted, then resumed on the first touch, click or key,
+   with a silent sample played to unlock it. A silent looping <audio> element is started on the
+   same touch: playing a media element moves iOS to its media channel, which the silent switch
+   does not mute, also inside apps' built-in browsers where audioSession is missing. */
 (function () {
   try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; } } catch (e) {}
   var Orig = window.AudioContext || window.webkitAudioContext;
@@ -96,7 +98,25 @@ body {
   Tracked.prototype = Orig.prototype;
   window.AudioContext = Tracked;
   if (window.webkitAudioContext) { window.webkitAudioContext = Tracked; }
+  var media = null;
+  function playMedia() {
+    try {
+      if (!media) {
+        media = document.createElement('audio');
+        media.setAttribute('playsinline', '');
+        media.setAttribute('x-webkit-airplay', 'deny');
+        media.loop = true;
+        media.preload = 'auto';
+        media.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+      }
+      if (media.paused && !document.hidden) {
+        var mp = media.play();
+        if (mp && mp.catch) { mp.catch(function () {}); }
+      }
+    } catch (e) {}
+  }
   function unlock() {
+    playMedia();
     for (var i = 0; i < ctxs.length; i++) {
       var c = ctxs[i];
       if (c.state === 'closed') { continue; }
@@ -115,7 +135,9 @@ body {
   ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'].forEach(function (t) {
     window.addEventListener(t, unlock, true);
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { unlock(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (media) { try { media.pause(); } catch (e) {} } } else { unlock(); }
+  });
   window.addEventListener('pageshow', unlock);
 })();
 </script>
@@ -137,7 +159,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23402672,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":23403744,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
