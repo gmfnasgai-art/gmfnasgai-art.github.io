@@ -78,7 +78,47 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+<script>
+/* Emberwake: let sound play on phones. iOS Safari and others start Web Audio paused until the
+   player touches the screen, and iOS mutes it with the silent switch unless the page asks for
+   media playback. Every AudioContext the engine makes is noted, then resumed on the first touch,
+   click or key, with a silent sample played to unlock it. */
+(function () {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; } } catch (e) {}
+  var Orig = window.AudioContext || window.webkitAudioContext;
+  if (!Orig) { return; }
+  var ctxs = [];
+  function Tracked(opts) {
+    var c = (opts === undefined) ? new Orig() : new Orig(opts);
+    ctxs.push(c);
+    return c;
+  }
+  Tracked.prototype = Orig.prototype;
+  window.AudioContext = Tracked;
+  if (window.webkitAudioContext) { window.webkitAudioContext = Tracked; }
+  function unlock() {
+    for (var i = 0; i < ctxs.length; i++) {
+      var c = ctxs[i];
+      if (c.state === 'closed') { continue; }
+      if (c.state !== 'running') { try { var pr = c.resume(); if (pr && pr.catch) { pr.catch(function () {}); } } catch (e) {} }
+      if (!c.__ewUnlocked) {
+        try {
+          var src = c.createBufferSource();
+          src.buffer = c.createBuffer(1, 1, c.sampleRate);
+          src.connect(c.destination);
+          src.start(0);
+          c.__ewUnlocked = true;
+        } catch (e) {}
+      }
+    }
+  }
+  ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, unlock, true);
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { unlock(); } });
+  window.addEventListener('pageshow', unlock);
+})();
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -97,7 +137,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9419312,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9419200,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
