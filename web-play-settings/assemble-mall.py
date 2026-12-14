@@ -46,13 +46,15 @@ narration=reconstruct("mall-78de85c.pck",cast,25637212)
 assert sha256(narration).hexdigest()=="4f3368eb5993aa7901db8fe4f8297ff8cfe449ebc0093fb062f6f83da7186b95"
 formal_previous=reconstruct("mall-9b1a97d.pck",narration,28721080)
 assert sha256(formal_previous).hexdigest()=="e02f171ff90aa0ac84315afd6b35f4ecb412ba6124c8811ac91856af845385ee"
-assert pack=="mall-f3400c5.pck"
+assert pack=="mall-915ccda.pck"
 release_access=reconstruct("mall-8ee8abb.pck",original,36432512)
 assert sha256(release_access).hexdigest()=="8208ce99d1ac3907dd8f8e2a753868b53db0893a9368d2f89dfa28a1e10a7acb"
 mall_roster=reconstruct("mall-6003592.pck",release_access,26454152)
 assert sha256(mall_roster).hexdigest()=="0185fbc9d82fe642826d0b500f936d2c6dc7cbecd77550bcab5c5508460d3e2b"
-result=reconstruct(pack,mall_roster,settings["fileSizes"][pack])
-assert sha256(result).hexdigest()=="b35b21f591b0835b287e53bc6e5af30632e24bac50d0d6f3328d00a97ee83f57"
+device_patch=reconstruct("mall-f3400c5.pck",mall_roster,26541896)
+assert sha256(device_patch).hexdigest()=="b35b21f591b0835b287e53bc6e5af30632e24bac50d0d6f3328d00a97ee83f57"
+result=reconstruct(pack,device_patch,settings["fileSizes"][pack])
+assert sha256(result).hexdigest()=="b57b8219d649cb6e48a5941a6c1565e8a2c1244e3a48616dd5395dbb5046c536"
 (directory/"mall-c8c7db6.pck").unlink()
 
 
