@@ -70,7 +70,12 @@ assert ('content="' + farm_asset[5:-4]) in farm_html
 farm_base = farm_pack.read_bytes()
 assert sha256(farm_base).hexdigest() == "bf4f0eab2cf0a20f67ef391e1153686293dca2af5ab04bdb688f9f166f7cded3"
 def build_farm(asset, baseline):
-    delta = json.loads(gzip.decompress((farm_source / f"{asset}.delta.gz").read_bytes()))
+    payload = farm_source / f"{asset}.delta.gz"
+    parts = sorted(farm_source.glob(payload.name+".[0-9][0-9]"))
+    if parts:
+        assert [p.name for p in parts] == [f"{payload.name}.{i:02}" for i in range(len(parts))], "Missing Farm pack chunk"
+    raw = payload.read_bytes() if payload.is_file() else b"".join(p.read_bytes() for p in parts)
+    delta = json.loads(gzip.decompress(raw))
     assert delta["base"] == sha256(baseline).hexdigest()
     data = b"".join(baseline[part[0]:part[0]+part[1]] if isinstance(part,list)
                     else b64decode(part,validate=True) for part in delta["ops"])
@@ -85,9 +90,13 @@ assert sha256(farm_ac).hexdigest() == "4e2e026f42bd807b0d639bdb913232b1b1fac02f0
 farm_public_previous = build_farm("farm-2191754.pck", farm_ac)
 assert sha256(farm_public_previous).hexdigest() == "ba19b7d5eb483d7df2910c7226993cfee4681f793131e135fd7614e4321c995f"
 (farm / "farm-2191754.pck").write_bytes(farm_public_previous)
-farm_result = build_farm(farm_asset, farm_public_previous)
+farm_controller = build_farm("farm-06f98cc.pck", farm_public_previous)
+assert sha256(farm_controller).hexdigest() == "250a26e5daed2ae1e7b15679a13897e63cdd5a0b5f36d41249cee60704be40e5"
+(farm / "farm-06f98cc.pck").write_bytes(farm_controller)
+assert farm_asset == "farm-1c794e6.pck"
+farm_result = build_farm(farm_asset, farm_controller)
 assert len(farm_result) == farm_config["fileSizes"][farm_asset]
-assert sha256(farm_result).hexdigest() == "250a26e5daed2ae1e7b15679a13897e63cdd5a0b5f36d41249cee60704be40e5"
+assert sha256(farm_result).hexdigest() == "881454ffe7189fe52d81cd2ada3c496f53fb6e14e6200c913f82f5b2faa00d48"
 (farm / "farm-6d2c6ee.pck").write_bytes(farm_previous)
 copyfile(farm_source / "index.html", farm / "index.html")
 (farm / "farm-062cb3e.pck").write_bytes(farm_base)
