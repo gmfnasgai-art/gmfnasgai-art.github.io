@@ -47,8 +47,10 @@ assert sha256(narration).hexdigest()=="4f3368eb5993aa7901db8fe4f8297ff8cfe449ebc
 formal_previous=reconstruct("mall-9b1a97d.pck",narration,28721080)
 assert sha256(formal_previous).hexdigest()=="e02f171ff90aa0ac84315afd6b35f4ecb412ba6124c8811ac91856af845385ee"
 assert pack=="mall-8ee8abb.pck"
-result=reconstruct(pack,original,settings["fileSizes"][pack])
-assert sha256(result).hexdigest()=="8208ce99d1ac3907dd8f8e2a753868b53db0893a9368d2f89dfa28a1e10a7acb"
+release_access=reconstruct("mall-8ee8abb.pck",original,36432512)
+assert sha256(release_access).hexdigest()=="8208ce99d1ac3907dd8f8e2a753868b53db0893a9368d2f89dfa28a1e10a7acb"
+result=reconstruct(pack,release_access,settings["fileSizes"][pack])
+assert sha256(result).hexdigest()=="0185fbc9d82fe642826d0b500f936d2c6dc7cbecd77550bcab5c5508460d3e2b"
 (directory/"mall-c8c7db6.pck").unlink()
 
 
