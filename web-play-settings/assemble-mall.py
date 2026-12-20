@@ -46,7 +46,7 @@ narration=reconstruct("mall-78de85c.pck",cast,25637212)
 assert sha256(narration).hexdigest()=="4f3368eb5993aa7901db8fe4f8297ff8cfe449ebc0093fb062f6f83da7186b95"
 formal_previous=reconstruct("mall-9b1a97d.pck",narration,28721080)
 assert sha256(formal_previous).hexdigest()=="e02f171ff90aa0ac84315afd6b35f4ecb412ba6124c8811ac91856af845385ee"
-assert pack in ("mall-915ccda.pck", "mall-eec3640.pck", "mall-001a038.pck")
+assert pack in ("mall-915ccda.pck", "mall-eec3640.pck", "mall-001a038.pck", "mall-79db1ef.pck")
 release_access=reconstruct("mall-8ee8abb.pck",original,36432512)
 assert sha256(release_access).hexdigest()=="8208ce99d1ac3907dd8f8e2a753868b53db0893a9368d2f89dfa28a1e10a7acb"
 mall_roster=reconstruct("mall-6003592.pck",release_access,26454152)
@@ -55,7 +55,7 @@ device_patch=reconstruct("mall-f3400c5.pck",mall_roster,26541896)
 assert sha256(device_patch).hexdigest()=="b35b21f591b0835b287e53bc6e5af30632e24bac50d0d6f3328d00a97ee83f57"
 result=reconstruct("mall-915ccda.pck",device_patch,26542232)
 assert sha256(result).hexdigest()=="b57b8219d649cb6e48a5941a6c1565e8a2c1244e3a48616dd5395dbb5046c536"
-if pack in ("mall-eec3640.pck", "mall-001a038.pck"):
+if pack in ("mall-eec3640.pck", "mall-001a038.pck", "mall-79db1ef.pck"):
     previous_pack="mall-eec3640.pck"
     payload=directory/f"{previous_pack}.delta.gz"
     cfg=json.loads(gzip.decompress(payload.read_bytes()))
@@ -67,8 +67,11 @@ if pack in ("mall-eec3640.pck", "mall-001a038.pck"):
     (directory/previous_pack).write_bytes(result)
     payload.unlink()
     if pack!=previous_pack:
-        result=reconstruct(pack,result,settings["fileSizes"][pack])
+        result=reconstruct("mall-001a038.pck",result,37450676)
         assert sha256(result).hexdigest()=="e3b590eac056e5c885bf6fe27fbbead1052fd4a6d90388e626d7638415cbb8a7"
+if pack=="mall-79db1ef.pck":
+    result=reconstruct(pack,result,38218404)
+    assert sha256(result).hexdigest()=="800b533cfef8e4fefe81e5e4bd7c7e00b3c519197537b3fc3fc21b231211a0c1"
 (directory/"mall-c8c7db6.pck").unlink()
 
 
