@@ -135,29 +135,6 @@ body {
 <script src="fflate.js"></script><script src="unpack.js"></script><script src="touch_guard.js"></script><script src="index.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"mall-a8eba78.pck":41780040},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"mall-a8eba78.pck"};
-// Feed Godot the four ordered parts of this build as a single response.
-const fetchAsset = window.fetch.bind(window);
-const packUrl = new URL(GODOT_CONFIG.mainPack, document.baseURI);
-window.fetch = async function (input, init) {
-  const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
-  if (url.href !== packUrl.href) return fetchAsset(input, init);
-  const size = GODOT_CONFIG.fileSizes[GODOT_CONFIG.mainPack];
-  const stream = new ReadableStream({
-    async start(controller) {
-      let received = 0;
-      for (let index = 0; index < 4; index++) {
-        const part = await fetchAsset(packUrl.href + '.' + index, init);
-        if (!part.ok) throw new Error('遊戲資源載入失敗，請重新整理。');
-        const bytes = new Uint8Array(await part.arrayBuffer());
-        received += bytes.length;
-        controller.enqueue(bytes);
-      }
-      if (received !== size) throw new Error('遊戲資源下載不完整，請重新整理。');
-      controller.close();
-    }
-  });
-  return new Response(stream, {headers: {'Content-Length': String(size)}});
-};
 const GODOT_THREADS_ENABLED = false;
 document.getElementById('enter-mall').addEventListener('click', function () {
   const intro = document.getElementById('launch');
