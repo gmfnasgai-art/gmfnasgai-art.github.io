@@ -140,10 +140,13 @@ assert sha256(farm_controller).hexdigest() == "250a26e5daed2ae1e7b15679a13897e63
 farm_4lang = build_farm("farm-1c794e6.pck", farm_controller)
 assert sha256(farm_4lang).hexdigest() == "881454ffe7189fe52d81cd2ada3c496f53fb6e14e6200c913f82f5b2faa00d48"
 (farm / "farm-1c794e6.pck").write_bytes(farm_4lang)
-assert farm_asset == "farm-1417331.pck"
-farm_result = build_farm(farm_asset, farm_4lang)
+farm_dorm = build_farm("farm-1417331.pck", farm_4lang)
+assert sha256(farm_dorm).hexdigest() == "5da860ca9bc2b5d4a33a2ac50d22d1cc4783daa729a4a46a3196b1fa407b7a3e"
+(farm / "farm-1417331.pck").write_bytes(farm_dorm)
+assert farm_asset == "farm-f21260b.pck"
+farm_result = (farm_source / farm_asset).read_bytes()
 assert len(farm_result) == farm_config["fileSizes"][farm_asset]
-assert sha256(farm_result).hexdigest() == "5da860ca9bc2b5d4a33a2ac50d22d1cc4783daa729a4a46a3196b1fa407b7a3e"
+assert sha256(farm_result).hexdigest() == "ead7ef27c9556ff7ebe58684094e9de0b5c639a6f77d62db5be3bf12b9875b4a"
 (farm / "farm-6d2c6ee.pck").write_bytes(farm_previous)
 copyfile(farm_source / "index.html", farm / "index.html")
 (farm / "farm-062cb3e.pck").write_bytes(farm_base)
