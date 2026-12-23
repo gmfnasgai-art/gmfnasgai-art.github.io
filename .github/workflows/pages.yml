@@ -108,6 +108,14 @@ jobs:
             test -s "_site/spatial-puzzle-demo/$file"
           done
           grep -Fq './spatial-puzzle-demo/' _site/index.html
+      - name: Assemble the agricultural school web game
+        run: |
+          mkdir -p _site/farm-school
+          cp farm-school/index.html farm-school/index.png farm-school/farm-f21260b.pck _site/farm-school/
+          for file in index.js index.wasm index.audio.worklet.js index.audio.position.worklet.js; do
+            cp "_site/campus/$file" "_site/farm-school/$file"
+          done
+          echo "ead7ef27c9556ff7ebe58684094e9de0b5c639a6f77d62db5be3bf12b9875b4a  _site/farm-school/farm-f21260b.pck" | sha256sum -c -
       - name: Add the game settings toolbar
         run: python3 web-play-settings/wrap.py _site
       - uses: actions/upload-pages-artifact@v3
