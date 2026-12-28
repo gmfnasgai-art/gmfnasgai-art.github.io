@@ -31,7 +31,14 @@ def assemble(site: Path, assets: Path):
     missing = required - listing.cards
     if missing:
         raise ValueError(f"Published games missing from portfolio: {sorted(missing)}")
-    native = {"campus/route", "zombie-world-labyrinth"}  # game itself supplies 設定 → 我的遊戲主頁
+    # Serve the audio-only test at top level so the OS can route media keys directly.
+    audio_test = "hearing-your-days/q05"
+    if audio_test in listing.cards:
+        destination = site / audio_test
+        destination.mkdir(parents=True, exist_ok=True)
+        for name in ("index.html", "player.js", "a.mp3", "b.mp3", "c.mp3", "one.mp3", "two.mp3", "three.mp3", "intro.mp3", "repeat.mp3", "guide.mp3", "again.mp3", "done.mp3", "key.mp3"):
+            shutil.copyfile(assets.parent / audio_test / name, destination / name)
+    native = {"campus/route", "zombie-world-labyrinth", audio_test}  # game itself supplies 設定 → 我的遊戲主頁
     template = (assets / "template.html").read_text(encoding="utf-8")
     if "__TITLE__" not in template or "__FRAME__" not in template:
         raise ValueError("Invalid settings template")
