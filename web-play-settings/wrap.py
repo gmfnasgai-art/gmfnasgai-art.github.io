@@ -38,7 +38,13 @@ def assemble(site: Path, assets: Path):
         destination.mkdir(parents=True, exist_ok=True)
         for name in ("index.html", "player.js", "a.mp3", "b.mp3", "c.mp3", "one.mp3", "two.mp3", "three.mp3", "intro.mp3", "repeat.mp3", "guide.mp3", "again.mp3", "done.mp3", "key.mp3"):
             shutil.copyfile(assets.parent / audio_test / name, destination / name)
-    native = {"campus/route", "zombie-world-labyrinth", audio_test}  # game itself supplies 設定 → 我的遊戲主頁
+    chapter = "hearing-your-days/chapter1"
+    if chapter in listing.cards:
+        destination = site / chapter
+        destination.mkdir(parents=True, exist_ok=True)
+        for name in ["index.html","player.js","a1.mp3","a2.mp3","a3.mp3","again.mp3","b1.mp3","b2.mp3","b3.mp3","c1.mp3","c2.mp3","c3.mp3","d1.mp3","d2.mp3","d3.mp3","done.mp3","end.mp3","guide.mp3","open.mp3","post.mp3","x1.mp3","x2.mp3","x3.mp3","y1.mp3","y2.mp3","y3.mp3"]:
+            shutil.copyfile(assets.parent / chapter / name, destination / name)
+    native = {chapter, "campus/route", "zombie-world-labyrinth", audio_test}  # game itself supplies 設定 → 我的遊戲主頁
     template = (assets / "template.html").read_text(encoding="utf-8")
     if "__TITLE__" not in template or "__FRAME__" not in template:
         raise ValueError("Invalid settings template")
