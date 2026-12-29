@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聽見妳的日子｜八章鍵盤校對版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191f;color:#f9f4e9;font:16px/1.6 system-ui;touch-action:manipulation}
+main{width:min(94%,850px);margin:auto;padding:4vh 6px}header,.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font:600 clamp(23px,4vw,34px) serif;letter-spacing:.08em;margin:0}small,#speaker{color:#92e2cc;font-weight:bold;letter-spacing:.08em}#state{color:#ffd191}
+section{margin:20px 0 14px;border:1px solid #3c5158;background:#192831;padding:clamp(14px,3vw,28px);border-radius:18px}
+code,pre,time{font:15px/1.6 monospace;overflow-wrap:anywhere;white-space:pre-wrap}code{font-size:clamp(15px,2.8vw,21px);color:#ffda9b;display:block;user-select:text;margin-top:10px}
+#words{font:500 clamp(23px,4vw,32px)/1.6 system-ui;min-height:4.8em;margin:18px 0;overflow-wrap:anywhere}
+progress{width:100%;height:6px;accent-color:#80dbc5}p,pre,time,#last{color:#b7cbd3}#last{overflow-wrap:anywhere;font-size:14px;margin-top:10px}
+kbd{font:600 15px monospace;color:#96e3cf}footer{font-size:15px;line-height:2.1;margin-top:16px}pre{font-size:13px;border-top:1px solid #354a52;padding-top:10px}.sr{position:absolute;left:-9999px}
+</style>
+<main><div aria-hidden="true"><header><h1>聽見妳的日子</h1><small>八章校對版　 /　 DEBUG 0.3.2</small></header>
+<section><div class="row"><span id="focus"></span><b id="state"></b></div><code id="file">尚未播放</code>
+<div id="words">按 Enter 開始播放</div><div class="row"><b id="speaker">語音校對</b><time id="clock"></time></div><progress id="bar" value="0" max="1"></progress><div id="last"></div></section></div>
+
+<footer><div><kbd>Enter</kbd> 開始、繼續或提示音後確認　<kbd>Space</kbd> 暫停、繼續或切換選項</div><div><kbd>←</kbd> <kbd>→</kbd> 切換選項　<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 直接試聽　<kbd>R</kbd> 重聽本題　<kbd>Esc</kbd> 暫停</div><div id="help">起始畫面按 N 從頭開始。聽到提示音後再確認。</div><pre aria-hidden="true" id="log"></pre></footer>
+<span role="status" class="sr" id="msg"></span></main>
+<audio id="player" playsinline preload="auto" src="guide.mp3?v=030"></audio><script src="debug.js?v=032"></script></html>
