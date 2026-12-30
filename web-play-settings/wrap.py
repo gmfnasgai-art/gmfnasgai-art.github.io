@@ -50,7 +50,7 @@ def assemble(site: Path, assets: Path):
     if full_story in listing.cards:
         destination = site / full_story
         destination.mkdir(parents=True, exist_ok=True)
-        files = ["index.html", "player.js", "guide.mp3", "again.mp3", "done.mp3"]
+        files = ["index.html", "player.js", "guide.mp3", "again.mp3", "done.mp3", "debug.html", "debug.js"]
         for name in files + [f"{i}.bin" for i in range(49)]:
             shutil.copyfile(assets.parent / full_story / name, destination / name)
         native.add(full_story)
