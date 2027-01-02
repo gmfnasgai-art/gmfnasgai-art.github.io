@@ -36,7 +36,7 @@ def assemble(site: Path, assets: Path):
     full_story = "hearing-your-days/play"
     destination = site / full_story
     destination.mkdir(parents=True, exist_ok=True)
-    files = ["guide.mp3", "again.mp3", "done.mp3", "debug.html", "debug.js"]
+    files = ["guide.mp3", "again.mp3", "done.mp3", "debug.html", "debug.js", "game.html", "game.js"]
     for name in files + [f"{i}.bin" for i in range(49)]:
         shutil.copyfile(assets.parent / full_story / name, destination / name)
     template = (assets / "template.html").read_text(encoding="utf-8")
